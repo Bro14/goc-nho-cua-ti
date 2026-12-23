@@ -2,7 +2,10 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Crown, Heart, Star, Sparkles, Gift, ShieldCheck } from "lucide-react";
-import { HONORS, HONORS_PAGE_COPY, type HonorItem } from "@/config/honors";
+import { HONORS_PAGE_COPY, type HonorItem } from "@/config/honors";
+import { getHonorsCombined } from "@/lib/honors-store";
+
+export const dynamic = "force-dynamic";
 import { CircularSocialRow } from "@/components/SocialButtons";
 import {
   CloudSvg,
@@ -39,13 +42,14 @@ function HonorBadgeIcon({ badge }: { badge?: HonorItem["badge"] }) {
   }
 }
 
-export default function VinhDanhPage() {
-  const hasHonors = HONORS.length > 0;
-  const featuredHonors = HONORS.filter((item) => item.featured);
+export default async function VinhDanhPage() {
+  const honorsList = await getHonorsCombined();
+  const hasHonors = honorsList.length > 0;
+  const featuredHonors = honorsList.filter((item) => item.featured);
 
   // Repeat items enough so the infinite horizontal marquee track looks seamless
   const baseMarquee = hasHonors
-    ? HONORS.map((item) => ({
+    ? honorsList.map((item) => ({
         key: item.id,
         label: item.tiktokId || item.name || "Một người bạn",
         sub: item.giftLabel,
@@ -296,10 +300,10 @@ export default function VinhDanhPage() {
             {/* All Supporters Grid */}
             <div>
               <h2 className="mb-4 text-center font-display text-[26px] font-extrabold text-[#694635]">
-                Danh sách yêu thương ({HONORS.length})
+                Danh sách yêu thương ({honorsList.length})
               </h2>
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {HONORS.map((item, idx) => {
+                {honorsList.map((item, idx) => {
                   const st = PASTEL_STYLES[idx % PASTEL_STYLES.length];
                   const displayId = item.tiktokId
                     ? item.tiktokId.startsWith("@")

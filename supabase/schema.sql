@@ -30,3 +30,27 @@ ALTER TABLE public.donation_intents ENABLE ROW LEVEL SECURITY;
 -- Chủ website xem lời nhắn trực tiếp trong Supabase Dashboard (quyền admin/service_role).
 
 REVOKE ALL ON TABLE public.donation_intents FROM anon, authenticated;
+
+-- =====================================================================
+-- Bảng lưu danh sách Góc Tri Ân & Vinh Danh (/vinhdanh)
+-- Chỉ thêm/xóa qua trang /tiadmin (server dùng service_role key)
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS public.honors (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tiktok_id TEXT NOT NULL,
+  name TEXT NULL,
+  gift_label TEXT NOT NULL,
+  message TEXT NOT NULL DEFAULT '',
+  display_date TEXT NULL,
+  badge TEXT NOT NULL DEFAULT 'heart' CHECK (badge IN ('vip', 'heart', 'star', 'flower')),
+  featured BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_honors_created_at
+  ON public.honors (created_at DESC);
+
+ALTER TABLE public.honors ENABLE ROW LEVEL SECURITY;
+
+-- Khóa ghi trực tiếp từ client; mọi thao tác ghi đi qua /api/tiadmin/honors (yêu cầu đăng nhập admin)
+REVOKE ALL ON TABLE public.honors FROM anon, authenticated;
