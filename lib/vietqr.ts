@@ -30,23 +30,37 @@ export function stripVietnameseDiacritics(input: string): string {
 
 export function normalizeTransferContent(
   messageOrRef: string,
-  fallbackRef = "UNG HO TI"
+  fallbackRef = "UNG HO TI",
+  tiktokId = ""
 ): string {
-  const source = messageOrRef.trim() ? messageOrRef : fallbackRef;
-  const ascii = stripVietnameseDiacritics(source);
-  const clean = ascii
+  const cleanId = stripVietnameseDiacritics(tiktokId)
+    .replace(/^@+/, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "")
+    .trim();
+  const cleanMsg = stripVietnameseDiacritics(messageOrRef)
     .replace(/[^a-zA-Z0-9 .,!?-]/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 50);
+    .trim();
 
-  return clean || fallbackRef || "UNG HO TI";
+  let combined = "";
+  if (cleanId && cleanMsg) {
+    combined = `${cleanId} - ${cleanMsg}`;
+  } else if (cleanId) {
+    combined = cleanId;
+  } else if (cleanMsg) {
+    combined = cleanMsg;
+  } else {
+    combined = fallbackRef;
+  }
+
+  return combined.slice(0, 50).trim() || fallbackRef || "UNG HO TI";
 }
 
 export function buildVietQRUrl(
   amount: number,
   referenceCode: string,
-  message?: string
+  message?: string,
+  tiktokId?: string
 ): string | null {
   if (!isValidAmount(amount)) return null;
 
@@ -56,7 +70,7 @@ export function buildVietQRUrl(
   params.set("amount", String(Math.floor(amount)));
   params.set(
     "addInfo",
-    normalizeTransferContent(message ?? "", referenceCode)
+    normalizeTransferContent(message ?? "", referenceCode, tiktokId ?? "")
   );
   if (BANK_CONFIG.accountName.trim()) {
     params.set("accountName", BANK_CONFIG.accountName.trim());

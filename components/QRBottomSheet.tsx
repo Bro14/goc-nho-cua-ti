@@ -51,9 +51,11 @@ export function QRBottomSheet({
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [downloadHint, setDownloadHint] = useState<string | null>(null);
 
-  const transferContent = normalizeTransferContent(message, referenceCode);
+  const transferContent = normalizeTransferContent(message, referenceCode, senderName);
   const qrUrl =
-    amount && referenceCode ? buildVietQRUrl(amount, referenceCode, message) : null;
+    amount && referenceCode
+      ? buildVietQRUrl(amount, referenceCode, message, senderName)
+      : null;
   const qrSrc = qrUrl
     ? retrySeed > 0
       ? `${qrUrl}&_r=${retrySeed}`
@@ -330,7 +332,10 @@ export function QRBottomSheet({
                 <div className="flex items-center justify-between gap-2 border-t border-dashed border-[#DEC5B1] pt-2.5">
                   <div className="min-w-0 flex-1">
                     <span className="block text-[12.5px] font-semibold text-[#8B6A55]">
-                      Nội dung chuyển khoản {message.trim() ? "(từ lời nhắn của bạn)" : ""}
+                      Nội dung chuyển khoản{" "}
+                      {senderName.trim() || message.trim()
+                        ? "(từ ID TikTok & lời nhắn)"
+                        : ""}
                     </span>
                     <span className="break-words font-mono text-[15px] font-extrabold tracking-wide text-[#EB5D7F]">
                       {transferContent}
