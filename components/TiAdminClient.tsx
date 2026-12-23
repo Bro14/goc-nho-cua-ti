@@ -369,7 +369,7 @@ export function TiAdminClient({
               </h1>
               <p className="text-[12.5px] font-semibold text-[#8B6A55]">
                 {supabaseConfigured
-                  ? "Đã kết nối Supabase — thêm/xóa lưu trực tiếp"
+                  ? "Đã kết nối Neon Postgres — thêm/sửa/xóa lưu trực tiếp"
                   : "Chế độ tạo nhanh snippet cho config/honors.ts"}
               </p>
             </div>
@@ -394,13 +394,13 @@ export function TiAdminClient({
           </div>
         </header>
 
-        {/* Honest Supabase status note */}
+        {/* Honest DB status note */}
         {!supabaseConfigured && (
           <div className="rounded-[22px] border-2 border-[#EED08E] bg-[#FFF8E4] p-4 text-[13.5px] font-medium leading-relaxed text-[#694635]">
             <div className="flex items-start gap-2.5">
               <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#C8844A]" />
               <p>
-                Hiện chưa gắn biến môi trường <strong>Supabase</strong> trên Netlify, nên dữ liệu chưa lưu trực tiếp lên web được. Bạn cứ điền form bên dưới → bấm <strong>Copy đoạn code</strong> rồi dán vào file <code>config/honors.ts</code> trên GitHub (hoặc gắn Supabase để thêm trực tiếp tại đây).
+                Hiện chưa gắn biến môi trường <strong>DATABASE_URL</strong> (Neon Postgres) trên Netlify. Hãy thêm <code>DATABASE_URL</code> vào Environment variables trên Netlify rồi Redeploy để thêm/sửa/xóa trực tiếp tại đây.
               </p>
             </div>
           </div>
@@ -615,7 +615,7 @@ export function TiAdminClient({
                         {item.giftLabel}
                       </span>
                       <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-[#8B6A55]">
-                        {item.source === "supabase" ? "Supabase" : "config/honors.ts"}
+                        {item.source === "neon" ? "Neon DB" : "config/honors.ts"}
                       </span>
                     </div>
                     {item.message && (
@@ -630,7 +630,7 @@ export function TiAdminClient({
                     )}
                   </div>
 
-                  {item.source === "supabase" && (
+                  {item.source === "neon" && (
                     <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         type="button"

@@ -1,34 +1,20 @@
 import { HONORS, type HonorItem } from "@/config/honors";
-import { isSupabaseServerConfigured } from "@/lib/supabase";
+import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 
 export interface HonorRow extends HonorItem {
-  source: "supabase" | "static";
+  source: "neon" | "static";
 }
 
-function getSupabaseEnv() {
-  return {
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "") ?? "",
-    serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "",
-  };
-}
-
-export async function fetchSupabaseHonors(): Promise<HonorRow[]> {
-  if (!isSupabaseServerConfigured()) return [];
-  const { url, serviceKey } = getSupabaseEnv();
+export async function fetchDbHonors(): Promise<HonorRow[]> {
+  if (!isNeonConfigured()) return [];
 
   try {
-    const res = await fetch(
-      `${url}/rest/v1/honors?select=id,tiktok_id,name,gift_label,message,display_date,badge,featured,created_at&order=created_at.desc`,
-      {
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-        },
-        cache: "no-store",
-      }
-    );
-    if (!res.ok) return [];
-    const rows = (await res.json()) as Array<{
+    const sql = getNeonSql();
+    const rows = (await sql`
+      SELECT id, tiktok_id, name, gift_label, message, display_date, badge, featured
+      FROM public.honors
+      ORDER BY created_at DESC
+    `) as Array<{
       id: string;
       tiktok_id: string | null;
       name: string | null;
@@ -40,7 +26,7 @@ export async function fetchSupabaseHonors(): Promise<HonorRow[]> {
     }>;
 
     return rows.map((r) => ({
-      id: r.id,
+      id: String(r.id),
       tiktokId: r.tiktok_id || undefined,
       name: r.name || undefined,
       giftLabel: r.gift_label,
@@ -48,9 +34,10 @@ export async function fetchSupabaseHonors(): Promise<HonorRow[]> {
       date: r.display_date || undefined,
       badge: r.badge || "heart",
       featured: Boolean(r.featured),
-      source: "supabase",
+      source: "neon",
     }));
-  } catch {
+  } catch (err) {
+    console.error("[neon] fetch honors failed:", err);
     return [];
   }
 }
@@ -60,7 +47,7 @@ export async function getHonorsCombined(): Promise<HonorRow[]> {
     ...item,
     source: "static",
   }));
-  const dbRows = await fetchSupabaseHonors();
+  const dbRows = await fetchDbHonors();
   return [...dbRows, ...staticRows];
 }
 
@@ -72,38 +59,34 @@ export async function createSupabaseHonor(input: {
   badge: NonNullable<HonorItem["badge"]>;
   featured: boolean;
 }): Promise<{ ok: true; id?: string } | { ok: false; error: string }> {
-  if (!isSupabaseServerConfigured()) {
-    return { ok: false, error: "Supabase chưa được cấu hình." };
+  if (!isNeonConfigured()) {
+    return { ok: false, error: "Neon Postgres chưa được cấu hình (DATABASE_URL)." };
   }
-  const { url, serviceKey } = getSupabaseEnv();
 
   try {
-    const res = await fetch(`${url}/rest/v1/honors`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        Prefer: "return=representation",
-      },
-      body: JSON.stringify({
-        tiktok_id: input.tiktokId,
-        gift_label: input.giftLabel,
-        message: input.message,
-        display_date: input.date,
-        badge: input.badge,
-        featured: input.featured,
-      }),
-      cache: "no-store",
-    });
-
-    if (!res.ok) {
-      return { ok: false, error: `Không lưu được lên Supabase (HTTP ${res.status}).` };
-    }
-    const created = (await res.json()) as Array<{ id?: string }>;
-    return { ok: true, id: created[0]?.id };
-  } catch {
-    return { ok: false, error: "Lỗi kết nối khi lưu lên Supabase." };
+    const sql = getNeonSql();
+    const rows = (await sql`
+      INSERT INTO public.honors (
+        tiktok_id,
+        gift_label,
+        message,
+        display_date,
+        badge,
+        featured
+      ) VALUES (
+        ${input.tiktokId},
+        ${input.giftLabel},
+        ${input.message},
+        ${input.date},
+        ${input.badge},
+        ${input.featured}
+      )
+      RETURNING id
+    `) as Array<{ id: string }>;
+    return { ok: true, id: rows[0]?.id ? String(rows[0].id) : undefined };
+  } catch (err) {
+    console.error("[neon] create honor failed:", err);
+    return { ok: false, error: "Không lưu được lên Neon Postgres." };
   }
 }
 
@@ -118,60 +101,43 @@ export async function updateSupabaseHonor(
     featured: boolean;
   }
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (!isSupabaseServerConfigured()) {
-    return { ok: false, error: "Supabase chưa được cấu hình." };
+  if (!isNeonConfigured()) {
+    return { ok: false, error: "Neon Postgres chưa được cấu hình (DATABASE_URL)." };
   }
-  const { url, serviceKey } = getSupabaseEnv();
 
   try {
-    const res = await fetch(`${url}/rest/v1/honors?id=eq.${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
-      body: JSON.stringify({
-        tiktok_id: input.tiktokId,
-        gift_label: input.giftLabel,
-        message: input.message,
-        display_date: input.date,
-        badge: input.badge,
-        featured: input.featured,
-      }),
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      return { ok: false, error: `Không cập nhật được (HTTP ${res.status}).` };
-    }
+    const sql = getNeonSql();
+    await sql`
+      UPDATE public.honors
+      SET
+        tiktok_id = ${input.tiktokId},
+        gift_label = ${input.giftLabel},
+        message = ${input.message},
+        display_date = ${input.date},
+        badge = ${input.badge},
+        featured = ${input.featured}
+      WHERE id = ${id}::uuid
+    `;
     return { ok: true };
-  } catch {
-    return { ok: false, error: "Lỗi kết nối khi cập nhật." };
+  } catch (err) {
+    console.error("[neon] update honor failed:", err);
+    return { ok: false, error: "Không cập nhật được lời chúc trên Neon Postgres." };
   }
 }
 
 export async function deleteSupabaseHonor(
   id: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (!isSupabaseServerConfigured()) {
-    return { ok: false, error: "Supabase chưa được cấu hình." };
+  if (!isNeonConfigured()) {
+    return { ok: false, error: "Neon Postgres chưa được cấu hình (DATABASE_URL)." };
   }
-  const { url, serviceKey } = getSupabaseEnv();
 
   try {
-    const res = await fetch(`${url}/rest/v1/honors?id=eq.${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      return { ok: false, error: `Không xóa được (HTTP ${res.status}).` };
-    }
+    const sql = getNeonSql();
+    await sql`DELETE FROM public.honors WHERE id = ${id}::uuid`;
     return { ok: true };
-  } catch {
-    return { ok: false, error: "Lỗi kết nối khi xóa." };
+  } catch (err) {
+    console.error("[neon] delete honor failed:", err);
+    return { ok: false, error: "Không xóa được trên Neon Postgres." };
   }
 }
