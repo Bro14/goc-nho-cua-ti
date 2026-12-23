@@ -41,7 +41,7 @@ export function DonationSummary({
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-[#8B6A55]">Người gửi:</span>
+            <span className="font-semibold text-[#8B6A55]">ID TikTok:</span>
             <span className="max-w-[60%] truncate font-bold text-[#694635]">
               {displaySender}
             </span>

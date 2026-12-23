@@ -122,7 +122,7 @@ export function QRBottomSheet({
 
   const handleCopyMessage = () => {
     const textToCopy = [
-      senderName.trim() ? `Từ: ${senderName.trim()}` : "Từ: Một người bạn",
+      senderName.trim() ? `ID TikTok: ${senderName.trim()}` : "ID TikTok: Một người bạn",
       gift ? `Món quà: ${gift.name} (${amount ? formatVND(amount) : ""})` : "",
       message.trim() ? `Lời nhắn: ${message.trim()}` : "",
       `Mã tham chiếu: ${referenceCode}`,
@@ -216,7 +216,7 @@ export function QRBottomSheet({
                     {gift?.name ?? "Món quà dành cho Tí"}
                   </p>
                   <p className="text-[12.5px] font-semibold text-[#8B6A55]">
-                    Từ: {senderName.trim() || "Một người bạn"}
+                    ID TikTok: {senderName.trim() || "Một người bạn"}
                   </p>
                 </div>
                 <p className="shrink-0 font-display text-[22px] font-extrabold text-[#EB5D7F]">

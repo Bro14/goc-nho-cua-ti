@@ -31,24 +31,24 @@ export function LoveMessageForm({
             Nhắn gửi đôi lời cho Tí
           </h3>
           <p className="text-[13px] font-medium text-[#8B6A55]">
-            Tên và lời nhắn chỉ gửi riêng cho Tí, không hiển thị công khai.
+            ID TikTok và lời nhắn chỉ dùng để Tí nhớ và tri ân bạn.
           </p>
         </div>
       </div>
 
-      {/* Sender Name */}
+      {/* TikTok ID */}
       <div>
         <label
           htmlFor="sender-name-input"
           className="mb-1.5 block text-[14.5px] font-extrabold text-[#694635]"
         >
-          Tên của bạn <span className="font-semibold text-[#9C7E69]">(không bắt buộc)</span>
+          ID TikTok của bạn <span className="font-semibold text-[#9C7E69]">(không bắt buộc)</span>
         </label>
         <input
           id="sender-name-input"
           type="text"
           maxLength={DONATION_LIMITS.maxNameLength}
-          placeholder="Bạn muốn Tí gọi bạn là gì?"
+          placeholder="Ví dụ: @ten_tiktok_cua_ban"
           value={senderName}
           onChange={(e) => onSenderNameChange(e.target.value)}
           className="min-h-[48px] w-full rounded-[18px] border-2 border-[#DEC5B1] bg-white px-4 text-[16px] font-semibold text-[#694635] outline-none placeholder:font-normal placeholder:text-[#AE927E] focus:border-[#FF809D]"

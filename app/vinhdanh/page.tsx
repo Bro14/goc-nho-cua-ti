@@ -47,7 +47,7 @@ export default function VinhDanhPage() {
   const baseMarquee = hasHonors
     ? HONORS.map((item) => ({
         key: item.id,
-        label: item.name,
+        label: item.tiktokId || item.name || "Một người bạn",
         sub: item.giftLabel,
         badge: item.badge,
       }))
@@ -244,38 +244,51 @@ export default function VinhDanhPage() {
                   Cảm ơn đặc biệt
                 </h2>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {featuredHonors.map((item) => (
-                    <article
-                      key={item.id}
-                      className="relative rounded-[26px] border-2 border-[#EED08E] bg-gradient-to-br from-[#FFFDF4] to-[#FFF2D4] p-5 shadow-[0_14px_26px_-14px_rgba(180,120,20,0.3)]"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
-                            <HonorBadgeIcon badge={item.badge ?? "vip"} />
-                          </span>
-                          <h3 className="font-display text-[22px] font-extrabold text-[#694635]">
-                            {item.name}
-                          </h3>
+                  {featuredHonors.map((item) => {
+                    const displayId = item.tiktokId
+                      ? item.tiktokId.startsWith("@")
+                        ? item.tiktokId
+                        : `@${item.tiktokId}`
+                      : item.name || "Một người bạn";
+                    return (
+                      <article
+                        key={item.id}
+                        className="relative rounded-[26px] border-2 border-[#EED08E] bg-gradient-to-br from-[#FFFDF4] to-[#FFF2D4] p-5 shadow-[0_14px_26px_-14px_rgba(180,120,20,0.3)]"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
+                              <HonorBadgeIcon badge={item.badge ?? "vip"} />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-[#A27C47]">
+                                ID TikTok
+                              </p>
+                              <h3 className="truncate font-display text-[21px] font-extrabold leading-tight text-[#694635]">
+                                {displayId}
+                              </h3>
+                            </div>
+                          </div>
+                          {item.giftLabel && (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FF809D] px-3 py-1 text-[12.5px] font-extrabold text-white">
+                              <Gift className="h-3.5 w-3.5" />
+                              {item.giftLabel}
+                            </span>
+                          )}
                         </div>
-                        {item.giftLabel && (
-                          <span className="shrink-0 rounded-full bg-[#FF809D] px-3 py-0.5 text-[12.5px] font-extrabold text-white">
-                            {item.giftLabel}
-                          </span>
+                        {item.message && (
+                          <p className="mt-3 rounded-[16px] bg-white/75 px-3.5 py-2.5 font-hand text-[19px] leading-snug text-[#694635]">
+                            “{item.message}”
+                          </p>
                         )}
-                      </div>
-                      {item.message && (
-                        <p className="mt-3 font-hand text-[19px] leading-snug text-[#694635]">
-                          “{item.message}”
-                        </p>
-                      )}
-                      {item.date && (
-                        <p className="mt-2 text-[12px] font-bold text-[#A27C47]">
-                          {item.date}
-                        </p>
-                      )}
-                    </article>
-                  ))}
+                        {item.date && (
+                          <p className="mt-2 text-[12px] font-bold text-[#A27C47]">
+                            {item.date}
+                          </p>
+                        )}
+                      </article>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -288,6 +301,11 @@ export default function VinhDanhPage() {
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 {HONORS.map((item, idx) => {
                   const st = PASTEL_STYLES[idx % PASTEL_STYLES.length];
+                  const displayId = item.tiktokId
+                    ? item.tiktokId.startsWith("@")
+                      ? item.tiktokId
+                      : `@${item.tiktokId}`
+                    : item.name || "Một người bạn";
                   return (
                     <article
                       key={item.id}
@@ -296,24 +314,30 @@ export default function VinhDanhPage() {
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${st.bg}`}
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${st.bg}`}
                           >
                             <HonorBadgeIcon badge={item.badge} />
                           </span>
-                          <h3 className="truncate font-display text-[18px] font-extrabold text-[#694635]">
-                            {item.name}
-                          </h3>
+                          <div className="min-w-0">
+                            <p className="text-[10.5px] font-bold uppercase tracking-wide text-[#9C7E69]">
+                              ID TikTok
+                            </p>
+                            <h3 className="truncate font-display text-[17.5px] font-extrabold leading-tight text-[#694635]">
+                              {displayId}
+                            </h3>
+                          </div>
                         </div>
                         {item.giftLabel && (
                           <span
-                            className={`shrink-0 rounded-full ${st.bg} px-2.5 py-0.5 text-[11.5px] font-extrabold ${st.text}`}
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full ${st.bg} px-2.5 py-0.5 text-[11.5px] font-extrabold ${st.text}`}
                           >
+                            <Gift className="h-3 w-3" />
                             {item.giftLabel}
                           </span>
                         )}
                       </div>
                       {item.message && (
-                        <p className="mt-2 font-hand text-[17px] leading-snug text-[#694635]">
+                        <p className="mt-2.5 rounded-[14px] bg-[#FFF8ED] px-3 py-2 font-hand text-[17px] leading-snug text-[#694635]">
                           “{item.message}”
                         </p>
                       )}

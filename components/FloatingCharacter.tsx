@@ -8,8 +8,8 @@ import { getActiveSocialLinks } from "@/config/social";
 import { SocialBrandIcon } from "./SocialButtons";
 
 export function FloatingCharacter() {
-  const [visible, setVisible] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [tiVisible, setTiVisible] = useState(false);
+  const [tiDismissed, setTiDismissed] = useState(false);
   const [bubbleIdx, setBubbleIdx] = useState(0);
   const [showBubble, setShowBubble] = useState(false);
 
@@ -24,7 +24,7 @@ export function FloatingCharacter() {
       const donateBottom = donateEl ? donateEl.getBoundingClientRect().bottom : 9999;
       const insideForm = donateTop < window.innerHeight * 0.5 && donateBottom > 120;
 
-      setVisible(y > heroHeight && !insideForm);
+      setTiVisible(y > heroHeight && !insideForm);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -33,56 +33,56 @@ export function FloatingCharacter() {
   }, []);
 
   useEffect(() => {
-    if (!visible || dismissed) return;
+    if (!tiVisible || tiDismissed) return;
     const interval = setInterval(() => {
       setShowBubble(true);
       setBubbleIdx((prev) => (prev + 1) % SITE_CONFIG.floatingBubbles.length);
       setTimeout(() => setShowBubble(false), 3800);
     }, 11000);
     return () => clearInterval(interval);
-  }, [visible, dismissed]);
-
-  if (dismissed) return null;
+  }, [tiVisible, tiDismissed]);
 
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.7, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.7, y: 20 }}
-          className="fixed bottom-5 left-4 z-40 flex flex-col items-start gap-2 sm:left-6"
-          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-        >
-          {/* Compact circular social avatars stacked neatly above Tí */}
-          {activeSocials.length > 0 && (
-            <div className="flex flex-col gap-1.5 pl-1.5">
-              {activeSocials.map((social) => (
-                <a
-                  key={social.id}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Mở ${social.label} của Tí`}
-                  title={social.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border-[2.5px] border-white shadow-[0_6px_14px_-4px_rgba(105,70,53,0.4)] transition-transform duration-150 hover:scale-110 active:scale-95"
-                  style={{
-                    backgroundColor: social.bgColor,
-                    color: social.textColor,
-                  }}
-                >
-                  <SocialBrandIcon id={social.id} className="h-4.5 w-4.5" />
-                </a>
-              ))}
-            </div>
-          )}
+    <div
+      className="pointer-events-none fixed bottom-5 left-3.5 z-40 flex flex-col items-start gap-2.5 sm:left-5"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      {/* 3 Circular Social Logos — ALWAYS visible continuously, slightly larger */}
+      {activeSocials.length > 0 && (
+        <div className="pointer-events-auto flex flex-col gap-2">
+          {activeSocials.map((social) => (
+            <a
+              key={social.id}
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Mở ${social.label} của Tí`}
+              title={`${social.label} (${social.handle})`}
+              className="flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white shadow-[0_8px_18px_-4px_rgba(105,70,53,0.45)] transition-transform duration-150 hover:scale-110 active:scale-95"
+              style={{
+                backgroundColor: social.bgColor,
+                color: social.textColor,
+              }}
+            >
+              <SocialBrandIcon id={social.id} className="h-5.5 w-5.5" />
+            </a>
+          ))}
+        </div>
+      )}
 
-          {/* Chibi Tí avatar + optional speech bubble */}
-          <div className="flex items-end gap-2">
+      {/* Chibi Tí avatar — dismissible separately without ever hiding social logos */}
+      <AnimatePresence>
+        {tiVisible && !tiDismissed && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.7, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.7, y: 16 }}
+            className="pointer-events-auto flex items-end gap-2"
+          >
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setDismissed(true)}
+                onClick={() => setTiDismissed(true)}
                 aria-label="Ẩn Tí nhỏ"
                 className="absolute -right-1.5 -top-1.5 z-10 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-[#DEC5B1] bg-white text-[#694635] shadow-sm"
               >
@@ -120,9 +120,9 @@ export function FloatingCharacter() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
