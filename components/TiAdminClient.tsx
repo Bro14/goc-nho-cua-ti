@@ -7,6 +7,8 @@ import {
   LogOut,
   Plus,
   Trash2,
+  Pencil,
+  X,
   Copy,
   Check,
   ArrowLeft,
@@ -59,6 +61,7 @@ export function TiAdminClient({
   const [date, setDate] = useState(todayLabel());
   const [badge, setBadge] = useState<NonNullable<HonorItem["badge"]>>("heart");
   const [featured, setFeatured] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [submitNote, setSubmitNote] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -148,6 +151,31 @@ export function TiAdminClient({
     }
   };
 
+  const startEdit = (item: HonorRow) => {
+    setEditingId(item.id);
+    setTiktokId((item.tiktokId || item.name || "").replace(/^@+/, ""));
+    setGiftLabel(item.giftLabel || "");
+    setMessage(item.message || "");
+    setDate(item.date || todayLabel());
+    setBadge(item.badge || "heart");
+    setFeatured(Boolean(item.featured));
+    setSubmitError(null);
+    setSubmitNote(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setTiktokId("");
+    setGiftLabel("Ly trà sữa (50k)");
+    setMessage("");
+    setDate(todayLabel());
+    setBadge("heart");
+    setFeatured(false);
+    setSubmitError(null);
+    setSubmitNote(null);
+  };
+
   const handleAddHonor = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
@@ -164,10 +192,12 @@ export function TiAdminClient({
 
     setSubmitting(true);
     try {
+      const isEditing = Boolean(editingId);
       const res = await fetch("/api/tiadmin/honors", {
-        method: "POST",
+        method: isEditing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(isEditing ? { id: editingId } : {}),
           tiktokId: `@${normalizedId}`,
           giftLabel: giftLabel.trim(),
           message: message.trim(),
@@ -183,11 +213,18 @@ export function TiAdminClient({
         error?: string;
       };
       if (!res.ok || !data.ok) {
-        setSubmitError(data.error || "Chưa thêm được.");
+        setSubmitError(data.error || "Chưa lưu được.");
         return;
       }
 
-      if (data.saved) {
+      if (isEditing) {
+        setSubmitNote("Đã cập nhật lời chúc và thông tin lên /vinhdanh!");
+        setEditingId(null);
+        setTiktokId("");
+        setMessage("");
+        setFeatured(false);
+        await loadHonors();
+      } else if (data.saved) {
         setSubmitNote("Đã lưu trực tiếp lên bảng vàng /vinhdanh!");
         setTiktokId("");
         setMessage("");
@@ -371,10 +408,26 @@ export function TiAdminClient({
 
         {/* Add Honor Form */}
         <section className="rounded-[28px] border-2 border-[#DEC5B1] bg-[#FFFDF8] p-5 shadow-sm sm:p-6">
-          <h2 className="mb-4 flex items-center gap-2 font-display text-[22px] font-extrabold text-[#694635]">
-            <Plus className="h-5 w-5 text-[#EB5D7F]" />
-            Thêm người vinh danh mới
-          </h2>
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-display text-[22px] font-extrabold text-[#694635]">
+              {editingId ? (
+                <Pencil className="h-5 w-5 text-[#2C8A7A]" />
+              ) : (
+                <Plus className="h-5 w-5 text-[#EB5D7F]" />
+              )}
+              {editingId ? "Sửa lời chúc & thông tin" : "Thêm người vinh danh mới"}
+            </h2>
+            {editingId && (
+              <button
+                type="button"
+                onClick={cancelEdit}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DEC5B1] bg-white px-3 py-1 text-[12.5px] font-bold text-[#8B6A55]"
+              >
+                <X className="h-3.5 w-3.5" />
+                Hủy sửa
+              </button>
+            )}
+          </div>
 
           <form onSubmit={(e) => void handleAddHonor(e)} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -495,8 +548,16 @@ export function TiAdminClient({
                 disabled={submitting}
                 className="btn-pink inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-[20px] bg-[#FF809D] px-6 font-display text-[17px] font-extrabold text-white"
               >
-                <Plus className="h-4.5 w-4.5" />
-                {supabaseConfigured ? "Lưu lên /vinhdanh" : "Kiểm tra & Tạo"}
+                {editingId ? (
+                  <Pencil className="h-4.5 w-4.5" />
+                ) : (
+                  <Plus className="h-4.5 w-4.5" />
+                )}
+                {editingId
+                  ? "Cập nhật lời chúc"
+                  : supabaseConfigured
+                  ? "Lưu lên /vinhdanh"
+                  : "Kiểm tra & Tạo"}
               </button>
 
               <button
@@ -570,14 +631,26 @@ export function TiAdminClient({
                   </div>
 
                   {item.source === "supabase" && (
-                    <button
-                      type="button"
-                      onClick={() => void handleDelete(item.id)}
-                      aria-label="Xóa"
-                      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#F2C6D5] bg-white text-[#C94463] hover:bg-[#FFF0F5]"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(item)}
+                        aria-label="Sửa"
+                        title="Sửa lời chúc & thông tin"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#B7DAA8] bg-white text-[#2C8A7A] hover:bg-[#EEF8EA]"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(item.id)}
+                        aria-label="Xóa"
+                        title="Xóa"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#F2C6D5] bg-white text-[#C94463] hover:bg-[#FFF0F5]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
               ))}

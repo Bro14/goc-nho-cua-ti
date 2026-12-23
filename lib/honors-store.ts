@@ -107,6 +107,49 @@ export async function createSupabaseHonor(input: {
   }
 }
 
+export async function updateSupabaseHonor(
+  id: string,
+  input: {
+    tiktokId: string;
+    giftLabel: string;
+    message: string;
+    date: string;
+    badge: NonNullable<HonorItem["badge"]>;
+    featured: boolean;
+  }
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!isSupabaseServerConfigured()) {
+    return { ok: false, error: "Supabase chưa được cấu hình." };
+  }
+  const { url, serviceKey } = getSupabaseEnv();
+
+  try {
+    const res = await fetch(`${url}/rest/v1/honors?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+      },
+      body: JSON.stringify({
+        tiktok_id: input.tiktokId,
+        gift_label: input.giftLabel,
+        message: input.message,
+        display_date: input.date,
+        badge: input.badge,
+        featured: input.featured,
+      }),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      return { ok: false, error: `Không cập nhật được (HTTP ${res.status}).` };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Lỗi kết nối khi cập nhật." };
+  }
+}
+
 export async function deleteSupabaseHonor(
   id: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
