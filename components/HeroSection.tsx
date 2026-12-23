@@ -2,7 +2,8 @@
 
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, Gift, BookOpen } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, Gift, BookOpen, Sparkles } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import {
   CloudDivider,
@@ -207,6 +208,22 @@ export function HeroSection({ onScrollToStory, onScrollToDonate }: HeroSectionPr
             <Gift className="h-4.5 w-4.5 shrink-0" />
             <span>Tặng Tí một món quà</span>
           </button>
+        </motion.div>
+
+        {/* Cute shortcut pill to Góc Tri Ân & Vinh Danh */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+          className="mt-3.5"
+        >
+          <Link
+            href="/vinhdanh"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-[#EED08E] bg-[#FFF8E4]/95 px-4 py-1 text-[13.5px] font-extrabold text-[#694635] shadow-sm transition-transform hover:-translate-y-0.5"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#EB5D7F]" />
+            <span>Ghé Góc Tri Ân &amp; Vinh Danh</span>
+          </Link>
         </motion.div>
       </div>
 

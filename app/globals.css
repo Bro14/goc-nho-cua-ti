@@ -198,6 +198,38 @@ body {
   animation: gentle-bob 2.2s ease-in-out infinite;
 }
 
+/* Smooth infinite marquee ribbons for /vinhdanh */
+@keyframes marquee-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 28s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 34s linear infinite;
+}
+
+.marquee-track:hover .animate-marquee-left,
+.marquee-track:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -207,7 +239,9 @@ body {
   .animate-drift-cloud-slow,
   .animate-flutter,
   .animate-firefly,
-  .animate-gentle-bob {
+  .animate-gentle-bob,
+  .animate-marquee-left,
+  .animate-marquee-right {
     animation: none !important;
   }
 }

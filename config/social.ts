@@ -5,6 +5,7 @@ export interface SocialLink {
   url: string; // Chỉ hiển thị nút khi URL là đường dẫn thật bắt đầu bằng https://
   bgColor: string;
   textColor: string;
+  ringColor: string;
 }
 
 /**
@@ -18,16 +19,18 @@ export const SOCIAL_LINKS: SocialLink[] = [
     label: "TikTok",
     handle: "@chuyennhathangti",
     url: "https://www.tiktok.com/@chuyennhathangti",
-    bgColor: "#2D2424",
+    bgColor: "#262020",
     textColor: "#FFFFFF",
+    ringColor: "#FFFFFF",
   },
   {
     id: "youtube",
     label: "YouTube",
-    handle: "Góc nhỏ của Tí",
-    url: "", // Điền link YouTube thật khi có
-    bgColor: "#E45265",
+    handle: "@Chuyennhathangti",
+    url: "https://www.youtube.com/@Chuyennhathangti",
+    bgColor: "#E63946",
     textColor: "#FFFFFF",
+    ringColor: "#FFFFFF",
   },
   {
     id: "facebook",
@@ -36,6 +39,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
     url: "https://web.facebook.com/profile.php?id=100039883562676",
     bgColor: "#1877F2",
     textColor: "#FFFFFF",
+    ringColor: "#FFFFFF",
   },
 ];
 

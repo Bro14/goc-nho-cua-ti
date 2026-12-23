@@ -85,6 +85,10 @@ Mở `http://localhost:3000` (nên thử chế độ điện thoại `390x844` t
 2. **Đường dẫn mạng xã hội (TikTok / YouTube / Facebook)**: Mở `config/social.ts`, điền URL thật (`https://...`). Nút chỉ hiển thị khi đã điền URL hợp lệ.
 3. **Link video từng khoảnh khắc**: Mở `config/memories.ts`, điền trường `url` cho từng mục Polaroid.
 4. **Âm thanh thoại nhân vật (tùy chọn)**: Đặt file audio vào `public/audio/` và điền `audioUrl` trong `config/characters.ts`.
+5. **Trang Góc Tri Ân & Vinh Danh (`/vinhdanh`) — Chỉ mình bạn sửa được**:
+   - Mở `config/honors.ts` và thêm từng người đã chuyển khoản thật vào mảng `HONORS` (có sẵn mẫu copy).
+   - Không mở form công khai nên không ai khác thêm/spam được.
+   - Sau khi lưu, chạy `git add . && git commit -m "Cap nhat vinh danh" && git push` → Netlify tự động cập nhật `/vinhdanh` sau ~1 phút!
 
 ## 5. Kết nối Supabase (tùy chọn để lưu lời nhắn)
 
